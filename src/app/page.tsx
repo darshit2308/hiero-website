@@ -5,6 +5,7 @@ import MeetSection from "@/components/MeetSection";
 import ReposGrid from "@/components/ReposGrid";
 import IssueJumpSection from "@/components/IssueJumpSection";
 import QuotesCarousel from "@/components/QuotesCarousel";
+import ExploreSection from "@/components/ExploreSection";
 
 const heroData = {
   heading: "Hiero",
@@ -371,11 +372,11 @@ export default function Home() {
       <HeroSection data={heroData} />
       <WhatIsHieroSection data={whatIsHieroData} />
       <Divider />
-      <IssueJumpSection data={issueJumpData} />
-      <Divider />
-      <MeetSection data={meetData} />
-      <Divider />
-      <ReposGrid data={reposData} />
+      <ExploreSection
+        issueJumpData={issueJumpData}
+        reposData={reposData}
+        meetData={meetData}
+      />
       <Divider />
 
       <QuotesCarousel data={quotesData} />

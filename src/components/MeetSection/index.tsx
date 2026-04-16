@@ -4,6 +4,7 @@ interface MeetCall {
   name: string;
   description: string;
   registerLink: string;
+  schedule?: string;
 }
 
 interface MeetData {
@@ -25,6 +26,7 @@ export default function MeetSection({ data }: MeetSectionProps) {
     <div id="meet" className="anchor">
       <div className="bg-white">
         <div className="container pt-[40px] pb-[40px] sm:pt-[60px] sm:pb-[120px]">
+          {/* Heading */}
           <div className="mb-10 sm:mb-16">
             <h2 className="text-2xl mb-2.5 sm:text-4xl sm:mb-5">
               {data.heading}
@@ -34,6 +36,8 @@ export default function MeetSection({ data }: MeetSectionProps) {
               className="text-lg max-w-full md:max-w-[800px] space-y-4"
             />
           </div>
+
+          {/* CALL CARDS */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
             {visibleCalls.map((call, i) => (
               <a

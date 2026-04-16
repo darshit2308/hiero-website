@@ -16,42 +16,64 @@ interface IssueJumpSectionProps {
 
 export default function IssueJumpSection({ data }: IssueJumpSectionProps) {
   return (
-    <section
-      id="contribute"
-      aria-labelledby="issue-jump-heading"
-      className="bg-white anchor">
-      <div className="container pt-[40px] pb-[40px] sm:pt-[60px] sm:pb-[80px]">
-        <div className="mb-10 sm:mb-12">
-          <h2
-            id="issue-jump-heading"
-            className="text-2xl mb-2.5 sm:text-4xl sm:mb-5">
-            {data.heading}
-          </h2>
-          <p className="text-lg max-w-full md:max-w-[800px]">{data.text}</p>
-        </div>
+    <section id="contribute" className="bg-white anchor">
+      <div className="container pt-[40px] pb-[40px] sm:pt-[60px] sm:pb-[100px]">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {data.difficulties.map(item => (
-            <div key={item.label}>
-              {/*
-               * Using <a> (not <button>) because this is always a navigation
-               * action to an external URL — semantically correct and avoids
-               * wrapping a link inside a button, which is invalid HTML.
-               */}
-              <a
-                href={item.href.startsWith("http") ? item.href : "#"}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="flex flex-col h-full min-w-0 border-2 border-white-dark rounded-2xl p-6 bg-white hover:border-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-light focus-visible:ring-offset-2 transition-colors duration-200 no-underline text-charcoal">
-                <span className="text-xl font-medium mb-2 break-words">
-                  {item.label}
-                </span>
-                <span className="text-base text-gray">{item.description}</span>
-              </a>
+        {/* OUTER BOX (NEW) */}
+        <div className="bg-[#F5F6F7] border border-[#E5E7EB] rounded-3xl p-8 sm:p-10">
+
+          {/* HEADER */}
+          <div className="mb-8">
+            <h2 className="text-2xl sm:text-4xl mb-3">
+              {data.heading}
+            </h2>
+
+            <div className="flex items-start gap-3 text-gray-600 text-[16px] max-w-[800px]">
+              <span className="text-lg mt-[2px]">↗</span>
+              <p>{data.text}</p>
             </div>
-          ))}
+          </div>
+
+          {/* CARDS */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {data.difficulties.map((item, i) => (
+              <IssueCard key={i} item={item} index={i} />
+            ))}
+          </div>
+
         </div>
       </div>
     </section>
+  );
+}
+
+function IssueCard({ item, index }: { item: any; index: number }) {
+  return (
+    <a
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block bg-white rounded-2xl p-6 border border-[#E5E7EB] hover:shadow-sm transition-all duration-200"
+    >
+      {/* TITLE */}
+      <h3 className="text-xl font-medium mb-2 text-gray-900">
+        {item.label}
+      </h3>
+
+      {/* DESCRIPTION */}
+      <p className="text-sm text-gray-600 mb-6 leading-[1.5]">
+        {item.description}
+      </p>
+
+      {/* PROGRESS BARS */}
+      <div className="flex gap-2">
+        {Array.from({ length: index + 1 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-2 w-10 rounded-full bg-red"
+          />
+        ))}
+      </div>
+    </a>
   );
 }

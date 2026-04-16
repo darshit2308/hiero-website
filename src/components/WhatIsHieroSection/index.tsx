@@ -1,7 +1,8 @@
-import Image from "next/image";
+"use client";
+
 import RichText from "@/components/RichText";
 
-interface WhatIsHieroPoint {
+interface Point {
   heading: string;
   text: string;
   icon: string;
@@ -10,7 +11,7 @@ interface WhatIsHieroPoint {
 interface WhatIsHieroData {
   heading: string;
   text: string;
-  points: WhatIsHieroPoint[];
+  points: Point[];
 }
 
 interface WhatIsHieroSectionProps {
@@ -19,52 +20,72 @@ interface WhatIsHieroSectionProps {
 
 export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
   return (
-    <div id="what-is-hiero" className="anchor">
-      <div className="bg-white">
-        <div
-          id="what-is-hiero-content"
-          className="container pt-[80px] pb-[40px] sm:pt-[120px] sm:pb-[120px] grid grid-cols-1 lg:grid-cols-[35%_1fr] gap-[60px] lg:gap-32">
-          <div id="what-is-hiero-intro-column" className="relative">
-            <div
-              id="what-is-hiero-intro"
-              className="sticky top-1/2 -translate-y-1/2 md:mt-20">
-              <h2 className="text-3xl mb-2.5 sm:text-4xl sm:mb-0">
-                {data.heading}
-              </h2>
-              <RichText
-                inline
-                markdown={data.text}
-                className="text-base sm:text-lg max-w-[390px]"
-              />
-            </div>
-          </div>
-          <div className="flex flex-col gap-[60px] sm:gap-10">
-            {data.points.map((point, i) => (
-              <div
-                key={i}
-                className="grid grid-cols-[1fr] sm:grid-cols-[55px_1fr] gap-5 sm:gap-10">
-                <Image
-                  src={point.icon}
-                  alt=""
-                  width={56}
-                  height={57}
-                  className="w-[55px] h-auto shrink-0"
-                  loading="lazy"
-                />
-                <div>
-                  <RichText
-                    as="h3"
-                    inline
-                    markdown={point.heading}
-                    className="text-2xl mb-5 sm:mb-2 [&>strong]:text-red"
-                  />
-                  <p className="text-base">{point.text}</p>
-                </div>
-              </div>
-            ))}
+    <section 
+      id="what-is-hiero" 
+      className="relative py-16 sm:py-24 overflow-hidden"
+      style={{ background: "#FAFAF9" }} 
+    >
+      {/* Decorative soft top gradient bleed to match the design */}
+      <div 
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-5xl h-40 bg-red/5 blur-[100px] pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
+        {/* Header Section (Centered) */}
+        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
+          <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-medium mb-6 text-[#1A1F2E] tracking-tight">
+            {data.heading}
+          </h2>
+          <div className="text-base sm:text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+            <RichText markdown={data.text} />
           </div>
         </div>
+
+        {/* 3-Column Grid for Cards (The key fix!) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-[1200px] mx-auto">
+          {data.points.map((point, index) => {
+            const parts = point.heading.split('**');
+
+            return (
+              <div
+                key={index}
+                className="bg-white rounded-[20px] p-6 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] flex flex-col transition-shadow duration-300 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]"
+              >
+                {/* Card Header (Icon + Title) */}
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center">
+                    <img
+                      src={point.icon}
+                      alt=""
+                      className="w-full h-full object-contain"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="text-xl sm:text-2xl font-medium text-[#1A1F2E]">
+                    {parts.map((part, i) =>
+                      i % 2 === 1 ? (
+                        <strong key={i} className="text-red font-semibold">
+                          {part}
+                        </strong>
+                      ) : (
+                        <span key={i}>{part}</span>
+                      )
+                    )}
+                  </h3>
+                </div>
+                
+                {/* Card Body */}
+                <p className="text-gray-600 text-[15px] sm:text-base leading-relaxed">
+                  {point.text}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+        
       </div>
-    </div>
+    </section>
   );
 }

@@ -18,7 +18,7 @@ interface ReposGridProps {
 
 type RepoStats = Partial<Record<string, { stars: number }>>;
 
-const VISIBLE_COUNT = 9;
+const VISIBLE_COUNT = 3;
 
 export default function ReposGrid({ data }: ReposGridProps) {
   const statsMap = new Map(
@@ -26,18 +26,8 @@ export default function ReposGrid({ data }: ReposGridProps) {
       .filter((entry): entry is [string, { stars: number }] => entry[1] != null)
       .map(([key, val]) => [key, val.stars]),
   );
-  const getStars = (name: string): number => statsMap.get(name) ?? 0;
 
-  if (process.env.NODE_ENV === "development") {
-    const missing = data.repos
-      .filter(r => !statsMap.has(r.name))
-      .map(r => r.name);
-    if (missing.length > 0) {
-      console.warn(
-        `[ReposGrid] Missing stats for: ${missing.join(", ")}. These repos will sort as 0 stars.`,
-      );
-    }
-  }
+  const getStars = (name: string): number => statsMap.get(name) ?? 0;
 
   const sortedRepos = [...data.repos]
     .sort((a, b) => getStars(b.name) - getStars(a.name))
@@ -45,31 +35,40 @@ export default function ReposGrid({ data }: ReposGridProps) {
 
   return (
     <div id="repos" className="anchor">
-      <div className="bg-white">
-        <div className="container pt-[40px] pb-[40px] sm:pt-[60px] sm:pb-[120px]">
-          <div className="mb-10 sm:mb-16">
+      <div className="bg-[#F5F6F7] rounded-3xl">
+        <div className="container pt-[40px] pb-[40px] sm:pt-[60px] sm:pb-[80px]">
+          
+          {/* Header */}
+          <div className="mb-10 sm:mb-12">
             <h2 className="text-2xl mb-2.5 sm:text-4xl sm:mb-5">
               {data.heading}
             </h2>
-            <div className="text-lg max-w-full md:max-w-[800px]">
-              {data.text}
+
+            <div className="flex items-start gap-3 text-lg text-gray-600 max-w-[800px]">
+              <span className="text-xl mt-1">↗</span>
+              <p>{data.text}</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+
+          {/* Repo Rows */}
+          <div className="flex flex-col gap-4">
             {sortedRepos.map(repo => (
-              <div key={repo.name}>
-                <RepoCard repo={repo} stars={getStars(repo.name)} />
-              </div>
+              <RepoRow
+                key={repo.name}
+                repo={repo}
+                stars={getStars(repo.name)}
+              />
             ))}
           </div>
-          <div className="mt-10 text-center">
+
+          {/* View More */}
+          <div className="mt-8 text-center">
             <a
               href="https://github.com/orgs/hiero-ledger/repositories"
               target="_blank"
               rel="noreferrer noopener"
-              aria-label="View all repositories on GitHub (opens in new tab)"
               className="text-red hover:text-red-dark text-lg font-medium underline">
-              View all repositories →
+              View More
             </a>
           </div>
         </div>
@@ -78,24 +77,37 @@ export default function ReposGrid({ data }: ReposGridProps) {
   );
 }
 
-function RepoCard({ repo, stars }: { repo: RepoItem; stars: number }) {
+function RepoRow({ repo, stars }: { repo: RepoItem; stars: number }) {
   return (
-    <a
-      href={repo.link}
-      target="_blank"
-      rel="noreferrer noopener"
-      aria-label={`View ${repo.name} repository on GitHub`}
-      className="relative flex flex-col border-2 border-white-dark rounded-2xl p-8 hover:border-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-light focus-visible:ring-offset-2 transition-colors duration-200 bg-white h-full no-underline text-charcoal">
-      <div className="absolute top-4 right-4 z-10">
-        <span className="inline-flex items-center justify-center min-w-[48px] text-sm text-gray-600">
-          ⭐ {stars}
-          <span className="sr-only">{stars} stars</span>
-        </span>
-      </div>
-      <h3 className="text-xl sm:text-2xl font-medium mb-3 pr-10">
+    <div className="flex items-center justify-between bg-white rounded-2xl px-6 py-5 border border-gray-200">
+
+      {/* LEFT: Name */}
+      <div className="w-[30%] font-medium text-lg text-gray-800">
         {repo.name}
-      </h3>
-      <p className="text-base text-gray-600 flex-grow">{repo.description}</p>
-    </a>
+      </div>
+
+      {/* CENTER: Description */}
+      <div className="w-[40%] text-gray-600 text-sm">
+        {repo.description}
+      </div>
+
+      {/* RIGHT: Stars + Button */}
+      <div className="w-[30%] flex items-center justify-end gap-6">
+
+        {/* Stars */}
+        <div className="flex items-center gap-2 text-gray-700">
+          ❤️ <span>{stars}</span>
+        </div>
+
+        {/* Button */}
+        <a
+          href={repo.link}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="px-4 py-2 rounded-xl border border-red text-red hover:bg-red hover:text-white transition-colors duration-200 text-sm font-medium">
+          View Repository ↗
+        </a>
+      </div>
+    </div>
   );
 }

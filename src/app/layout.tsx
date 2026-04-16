@@ -10,14 +10,12 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-// IBM Plex Mono is used for code snippets and other monospaced text.
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
   weight: ["400"],
 });
 
-// Metadata for the application, including the default title and description.
 export const metadata: Metadata = {
   title: {
     default: "Hiero",
@@ -38,13 +36,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" style={{ scrollPaddingTop: "90px" }}>
       <body
-        className={`${spaceGrotesk.className} ${spaceGrotesk.variable} ${ibmPlexMono.variable}`}>
-        <header className="relative h-22.5">
-          <Header />
-        </header>
-        <main>{children}</main>
+        className={`${spaceGrotesk.className} ${spaceGrotesk.variable} ${ibmPlexMono.variable} antialiased`}>
+        {/* Fixed header lives outside document flow */}
+        <Header />
+
+        {/*
+          90px top padding compensates for the fixed header.
+          The HeroSection has its own generous vertical padding so this
+          does not add double-spacing there.
+        */}
+        <main style={{ paddingTop: "90px" }}>{children}</main>
+
         <footer>
           <Footer />
         </footer>
