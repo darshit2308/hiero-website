@@ -19,24 +19,6 @@ export default function HeroSection({ data }: { data: HeroData }) {
     let width = 0;
     let height = 0;
 
-    const resize = () => {
-      // 1. Get the actual CSS layout size
-      width = canvas.offsetWidth;
-      height = canvas.offsetHeight;
-      
-      // 2. Prevent running if CSS hasn't loaded the layout yet
-      if (width === 0 || height === 0) return;
-
-      // 3. Scale for Retina/High-DPI displays to prevent stretching and blurriness
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.scale(dpr, dpr);
-
-      // 4. Re-calculate node positions for the new accurate size
-      initNodes();
-    };
-
     /* ── Node / Network types ── */
     type Node = {
       x: number; y: number;
@@ -45,69 +27,92 @@ export default function HeroSection({ data }: { data: HeroData }) {
       isUser: boolean;
       pulsePhase: number;
       opacity: number;
+      baseY: number;
     };
 
     let nodes: Node[] = [];
-    const NODE_COUNT = 55;
-    const USER_NODE_INDICES = [2, 7, 12, 19, 27, 33, 40, 48];
-    const CONNECTION_DIST = 130;
+
+    // More nodes for a denser mesh, heavily bottom-biased
+    const NODE_COUNT = 90;
+    const USER_NODE_INDICES = [3, 8, 15, 24, 35, 44, 55, 67, 78];
+    // Closer connection distance for more triangles
+    const CONNECTION_DIST = 160;
+    // Triangle fill only when all 3 corners are within this
+    const TRI_DIST = 140;
 
     function initNodes() {
       nodes = Array.from({ length: NODE_COUNT }, (_, i) => {
-        const yBias = Math.random() < 0.55
-          ? height * 0.45 + Math.random() * height * 0.55
-          : Math.random() * height;
+        // Strong bottom bias: ~75% of nodes in lower 45% of screen
+        const rand = Math.random();
+        let y: number;
+        if (rand < 0.75) {
+          // Bottom dense zone
+          y = height * 0.55 + Math.random() * height * 0.55;
+        } else {
+          y = Math.random() * height * 0.65;
+        }
         return {
           x: Math.random() * width,
-          y: yBias,
-          vx: (Math.random() - 0.5) * 0.22,
-          vy: (Math.random() - 0.5) * 0.22,
-          r: Math.random() * 2 + 1,
+          y,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: (Math.random() - 0.5) * 0.18,
+          r: Math.random() * 2.5 + 1.2,
           isUser: USER_NODE_INDICES.includes(i),
           pulsePhase: Math.random() * Math.PI * 2,
-          opacity: 0.3 + Math.random() * 0.5,
+          opacity: 0.25 + Math.random() * 0.55,
+          baseY: y,
         };
       });
     }
 
-    // Use ResizeObserver instead of window resize events.
-    // This perfectly tracks the canvas element even when CSS loads late!
+    const resize = () => {
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      if (width === 0 || height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+      initNodes();
+    };
+
     const observer = new ResizeObserver(() => resize());
     observer.observe(canvas);
 
     /* ── Draw user-node avatar ── */
-    function drawUserNode(x: number, y: number, r: number, t: number, phase: number) {
+    function drawUserNode(x: number, y: number, r: number, t: number, phase: number, heightFactor: number) {
       const pulse = 1 + Math.sin(t * 0.002 + phase) * 0.12;
-      const nodeR = r * 18 * pulse;
+      const nodeR = r * 16 * pulse;
+      const alpha = heightFactor;
 
       // Outer glow ring
       ctx.beginPath();
-      ctx.arc(x, y, nodeR + 6, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.arc(x, y, nodeR + 7, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,255,${0.06 * alpha})`;
       ctx.lineWidth = 1;
       ctx.stroke();
 
       // Mid ring
       ctx.beginPath();
-      ctx.arc(x, y, nodeR + 2, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.arc(x, y, nodeR + 2.5, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,255,${0.20 * alpha})`;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Circle fill
       const grad = ctx.createRadialGradient(x, y - nodeR * 0.2, nodeR * 0.1, x, y, nodeR);
-      grad.addColorStop(0, "rgba(255,255,255,0.22)");
-      grad.addColorStop(1, "rgba(255,255,255,0.07)");
+      grad.addColorStop(0, `rgba(255,255,255,${0.24 * alpha})`);
+      grad.addColorStop(1, `rgba(255,255,255,${0.06 * alpha})`);
       ctx.beginPath();
       ctx.arc(x, y, nodeR, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.30)";
+      ctx.strokeStyle = `rgba(255,255,255,${0.32 * alpha})`;
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      // Person silhouette (head + shoulders)
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      // Person silhouette
+      ctx.fillStyle = `rgba(255,255,255,${0.58 * alpha})`;
       const headR = nodeR * 0.32;
       ctx.beginPath();
       ctx.arc(x, y - nodeR * 0.18, headR, 0, Math.PI * 2);
@@ -118,11 +123,21 @@ export default function HeroSection({ data }: { data: HeroData }) {
     }
 
     /* ── Draw dot node ── */
-    function drawDot(x: number, y: number, r: number, op: number) {
+    function drawDot(x: number, y: number, r: number, op: number, heightFactor: number) {
+      // Brighter dot with glow at bottom
+      const finalOp = op * heightFactor;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255,255,255,${op * 0.6})`;
+      ctx.arc(x, y, r * 1.1, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${finalOp * 0.85})`;
       ctx.fill();
+
+      // Small glow halo on denser region nodes
+      if (heightFactor > 0.5) {
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,180,210,${finalOp * 0.12})`;
+        ctx.fill();
+      }
     }
 
     /* ── Animation loop ── */
@@ -131,12 +146,9 @@ export default function HeroSection({ data }: { data: HeroData }) {
 
     const draw = () => {
       frame = requestAnimationFrame(draw);
-
-      // Skip drawing if size is invalid
       if (width === 0 || height === 0) return;
 
       t++;
-      // Use logical width/height to clear the properly scaled canvas
       ctx.clearRect(0, 0, width, height);
 
       // Move nodes
@@ -149,37 +161,87 @@ export default function HeroSection({ data }: { data: HeroData }) {
         if (n.y > height + 20) n.y = -20;
       }
 
-      // Draw connections
+      // ── PHASE 1: Draw filled triangles (Delaunay-style) ──
+      // Find triplets of nodes that are all within TRI_DIST of each other
+      for (let i = 0; i < nodes.length; i++) {
+        for (let j = i + 1; j < nodes.length; j++) {
+          const dxij = nodes[i].x - nodes[j].x;
+          const dyij = nodes[i].y - nodes[j].y;
+          const distIJ = Math.sqrt(dxij * dxij + dyij * dyij);
+          if (distIJ > TRI_DIST) continue;
+
+          for (let k = j + 1; k < nodes.length; k++) {
+            const dxik = nodes[i].x - nodes[k].x;
+            const dyik = nodes[i].y - nodes[k].y;
+            const distIK = Math.sqrt(dxik * dxik + dyik * dyik);
+            if (distIK > TRI_DIST) continue;
+
+            const dxjk = nodes[j].x - nodes[k].x;
+            const dyjk = nodes[j].y - nodes[k].y;
+            const distJK = Math.sqrt(dxjk * dxjk + dyjk * dyjk);
+            if (distJK > TRI_DIST) continue;
+
+            // All three edges qualify — fill a triangle
+            const avgY = (nodes[i].y + nodes[j].y + nodes[k].y) / 3;
+            // heightFactor: 0 at top, 1 at very bottom
+            const hf = Math.max(0, (avgY / height - 0.3) / 0.7);
+
+            // Alpha for triangle fill — subtle pink/white tint
+            const triAlpha = hf * 0.055 *
+              (1 - distIJ / TRI_DIST) *
+              (1 - distIK / TRI_DIST) *
+              (1 - distJK / TRI_DIST) * 20;
+
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x, nodes[i].y);
+            ctx.lineTo(nodes[j].x, nodes[j].y);
+            ctx.lineTo(nodes[k].x, nodes[k].y);
+            ctx.closePath();
+            ctx.fillStyle = `rgba(255,160,200,${Math.min(triAlpha, 0.07)})`;
+            ctx.fill();
+          }
+        }
+      }
+
+      // ── PHASE 2: Draw connection lines ──
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const dx = nodes[i].x - nodes[j].x;
           const dy = nodes[i].y - nodes[j].y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < CONNECTION_DIST) {
-            const alpha = (1 - dist / CONNECTION_DIST);
+          if (dist >= CONNECTION_DIST) continue;
 
-            // Draw line
-            ctx.beginPath();
-            ctx.moveTo(nodes[i].x, nodes[i].y);
-            ctx.lineTo(nodes[j].x, nodes[j].y);
-            ctx.strokeStyle = `rgba(255,255,255,${alpha * 0.25})`;
-            ctx.lineWidth = 0.8;
-            ctx.stroke();
-          }
+          const avgY = (nodes[i].y + nodes[j].y) / 2;
+          const heightFactor = Math.max(0, (avgY / height - 0.2) / 0.8);
+          const proximity = 1 - dist / CONNECTION_DIST;
+          const lineAlpha = proximity * (0.15 + heightFactor * 0.55);
+
+          // Gradient line: brighter at bottom
+          const grad = ctx.createLinearGradient(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+          grad.addColorStop(0, `rgba(255,200,220,${lineAlpha})`);
+          grad.addColorStop(0.5, `rgba(255,255,255,${lineAlpha * 1.2})`);
+          grad.addColorStop(1, `rgba(255,200,220,${lineAlpha})`);
+
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 0.6 + heightFactor * 0.5;
+          ctx.stroke();
         }
       }
 
-      // Draw nodes
+      // ── PHASE 3: Draw nodes on top ──
       for (const n of nodes) {
+        const hf = Math.max(0.1, (n.y / height - 0.2) / 0.8);
         if (n.isUser) {
-          drawUserNode(n.x, n.y, n.r, t, n.pulsePhase);
+          drawUserNode(n.x, n.y, n.r, t, n.pulsePhase, Math.min(1, hf * 1.5));
         } else {
-          drawDot(n.x, n.y, n.r, n.opacity);
+          drawDot(n.x, n.y, n.r, n.opacity, Math.min(1, hf * 1.4));
         }
       }
     };
-    
-    // Kick off loop
+
     frame = requestAnimationFrame(draw);
 
     return () => {
@@ -195,23 +257,35 @@ export default function HeroSection({ data }: { data: HeroData }) {
         href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
       />
 
-      <section
-        id="hero"
-        className="hiero-hero"
-      >
+      <section id="hero" className="hiero-hero">
+        {/* ── Layered background ── */}
         <div aria-hidden className="hiero-bg-gradient" />
+
+        {/* Noise texture overlay */}
+        <div aria-hidden className="hiero-noise" />
+
+        {/* Ambient bloom lights */}
         <div aria-hidden className="hiero-bloom hiero-bloom-1" />
         <div aria-hidden className="hiero-bloom hiero-bloom-2" />
         <div aria-hidden className="hiero-bloom hiero-bloom-3" />
+        <div aria-hidden className="hiero-bloom hiero-bloom-4" />
+
+        {/* Subtle grid */}
         <div aria-hidden className="hiero-grid" />
+
+        {/* Edge vignette */}
         <div aria-hidden className="hiero-vignette" />
-        
-        {/* Network canvas */}
+
+        {/* Triangulated mesh network canvas */}
         <canvas ref={canvasRef} aria-hidden className="hiero-canvas" />
-        
+
+        {/* Bottom atmospheric fade */}
         <div aria-hidden className="hiero-bottom-fade" />
 
+        {/* ── Main Content ── */}
         <div className="hiero-content">
+
+          {/* Badge */}
           <div className="hiero-anim" style={{ "--delay": "0ms" } as React.CSSProperties}>
             <div className="hiero-badge">
               <span className="hiero-badge-dot" />
@@ -219,25 +293,33 @@ export default function HeroSection({ data }: { data: HeroData }) {
             </div>
           </div>
 
-          <div className="hiero-anim" style={{ "--delay": "140ms" } as React.CSSProperties}>
+          {/* Heading */}
+          <div className="hiero-anim" style={{ "--delay": "120ms" } as React.CSSProperties}>
             <h1 className="hiero-heading">
               <span className="hiero-heading-inner">{data.heading}</span>
             </h1>
           </div>
 
-          <div className="hiero-anim" style={{ "--delay": "220ms" } as React.CSSProperties}>
+          {/* Ornamental divider */}
+          <div className="hiero-anim" style={{ "--delay": "210ms" } as React.CSSProperties}>
             <div className="hiero-divider">
               <span className="hiero-divider-line" />
-              <span className="hiero-divider-diamond" />
+              <span className="hiero-divider-gem">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <rect x="5" y="0" width="7.07" height="7.07" rx="0.6" transform="rotate(45 5 0)" fill="rgba(255,255,255,0.55)"/>
+                </svg>
+              </span>
               <span className="hiero-divider-line" />
             </div>
           </div>
 
-          <div className="hiero-anim" style={{ "--delay": "300ms" } as React.CSSProperties}>
+          {/* Subtitle */}
+          <div className="hiero-anim" style={{ "--delay": "290ms" } as React.CSSProperties}>
             <p className="hiero-subtitle">{data.text}</p>
           </div>
 
-          <div className="hiero-anim hiero-ctas" style={{ "--delay": "420ms" } as React.CSSProperties}>
+          {/* CTAs */}
+          <div className="hiero-anim hiero-ctas" style={{ "--delay": "400ms" } as React.CSSProperties}>
             <a
               href="https://github.com/hiero-ledger"
               target="_blank"
@@ -261,7 +343,8 @@ export default function HeroSection({ data }: { data: HeroData }) {
             </a>
           </div>
 
-          <div className="hiero-anim hiero-stats" style={{ "--delay": "540ms" } as React.CSSProperties}>
+          {/* Stats */}
+          <div className="hiero-anim hiero-stats" style={{ "--delay": "520ms" } as React.CSSProperties}>
             {[
               { value: "20+", label: "Repositories" },
               { value: "Open", label: "Governance" },
@@ -278,6 +361,7 @@ export default function HeroSection({ data }: { data: HeroData }) {
           </div>
         </div>
 
+        {/* Scroll indicator */}
         <div aria-hidden className="hiero-scroll">
           <span className="hiero-scroll-text">Scroll</span>
           <div className="hiero-scroll-track">
@@ -286,13 +370,11 @@ export default function HeroSection({ data }: { data: HeroData }) {
         </div>
 
         <style>{`
-          .hiero-hero * {
-            font-family: 'DM Sans', sans-serif;
-          }
-          .hiero-heading {
-            font-family: 'Cormorant Garamond', serif !important;
-          }
+          /* ── Fonts ── */
+          .hiero-hero * { font-family: 'DM Sans', sans-serif; }
+          .hiero-heading { font-family: 'Cormorant Garamond', serif !important; }
 
+          /* ── Root container ── */
           .hiero-hero {
             position: relative;
             display: flex;
@@ -302,92 +384,123 @@ export default function HeroSection({ data }: { data: HeroData }) {
             overflow: hidden;
           }
 
+          /* ── Background gradient ── */
           .hiero-bg-gradient {
             position: absolute;
             inset: 0;
-            background: linear-gradient(145deg,
-              #12000A 0%,
-              #3A0618 18%,
-              #7A0D38 42%,
-              #B01650 65%,
-              #C91D58 82%,
-              #D42563 100%
+            background: linear-gradient(155deg,
+              #0E0008 0%,
+              #2C0415 14%,
+              #680C32 34%,
+              #A3143F 56%,
+              #C41A52 74%,
+              #D42260 90%,
+              #DC2866 100%
             );
           }
 
+          /* ── SVG noise texture for depth ── */
+          .hiero-noise {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+          }
+
+          /* ── Bloom lights ── */
           .hiero-bloom {
             position: absolute;
             border-radius: 50%;
             pointer-events: none;
           }
           .hiero-bloom-1 {
-            width: 900px; height: 700px;
-            top: -300px; right: -200px;
-            background: radial-gradient(ellipse, rgba(220,40,100,0.28) 0%, transparent 68%);
-            animation: bloomDrift1 16s ease-in-out infinite;
+            width: 1000px; height: 750px;
+            top: -350px; right: -250px;
+            background: radial-gradient(ellipse, rgba(230,45,108,0.30) 0%, transparent 65%);
+            animation: bloomDrift1 18s ease-in-out infinite;
           }
           .hiero-bloom-2 {
-            width: 700px; height: 600px;
-            bottom: -250px; left: -150px;
-            background: radial-gradient(ellipse, rgba(80,5,25,0.55) 0%, transparent 65%);
-            animation: bloomDrift2 20s ease-in-out infinite;
+            width: 800px; height: 650px;
+            bottom: -300px; left: -200px;
+            background: radial-gradient(ellipse, rgba(60,4,20,0.60) 0%, transparent 62%);
+            animation: bloomDrift2 22s ease-in-out infinite;
           }
           .hiero-bloom-3 {
-            width: 500px; height: 500px;
-            top: 55%; left: 38%;
+            width: 600px; height: 500px;
+            top: 50%; left: 35%;
             transform: translate(-50%, -50%);
-            background: radial-gradient(circle, rgba(150,15,65,0.18) 0%, transparent 65%);
-            animation: bloomDrift3 25s ease-in-out infinite;
+            background: radial-gradient(circle, rgba(160,18,70,0.20) 0%, transparent 62%);
+            animation: bloomDrift3 28s ease-in-out infinite;
           }
+          /* Extra warm accent bloom bottom-right */
+          .hiero-bloom-4 {
+            width: 500px; height: 400px;
+            bottom: -80px; right: 5%;
+            background: radial-gradient(ellipse, rgba(255,100,160,0.12) 0%, transparent 65%);
+            animation: bloomDrift4 14s ease-in-out infinite;
+          }
+
           @keyframes bloomDrift1 {
             0%,100% { transform: translate(0,0) scale(1); }
-            40%      { transform: translate(-50px,80px) scale(1.1); }
-            75%      { transform: translate(30px,-50px) scale(0.92); }
+            40%      { transform: translate(-60px,90px) scale(1.08); }
+            75%      { transform: translate(40px,-55px) scale(0.94); }
           }
           @keyframes bloomDrift2 {
             0%,100% { transform: translate(0,0) scale(1); }
-            35%      { transform: translate(70px,-60px) scale(1.12); }
-            70%      { transform: translate(-30px,40px) scale(0.9); }
+            35%      { transform: translate(80px,-70px) scale(1.10); }
+            70%      { transform: translate(-40px,50px) scale(0.92); }
           }
           @keyframes bloomDrift3 {
             0%,100% { transform: translate(-50%,-50%) scale(1); }
-            50%      { transform: translate(-50%,-50%) scale(1.25); }
+            50%      { transform: translate(-50%,-50%) scale(1.30); }
+          }
+          @keyframes bloomDrift4 {
+            0%,100% { transform: translate(0,0); }
+            50%      { transform: translate(-30px,-20px) scale(1.1); }
           }
 
+          /* ── Subtle grid ── */
           .hiero-grid {
             position: absolute;
             inset: 0;
             pointer-events: none;
             background-image:
-              linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
-              linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+              linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
             background-size: 64px 64px;
           }
 
+          /* ── Edge vignette ── */
           .hiero-vignette {
             position: absolute;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(ellipse 80% 70% at 50% 40%, transparent 40%, rgba(10,0,5,0.5) 100%);
+            background: radial-gradient(ellipse 85% 75% at 50% 38%, transparent 38%, rgba(8,0,4,0.55) 100%);
           }
 
+          /* ── Mesh canvas ── */
           .hiero-canvas {
             position: absolute;
             inset: 0;
             width: 100%;
             height: 100%;
             pointer-events: none;
-            opacity: 0.3; /* Fix: Reduced opacity so text stays readable */
+            /* Full opacity — the canvas draws its own fading */
+            opacity: 1;
           }
 
+          /* ── Bottom atmospheric fade ── */
           .hiero-bottom-fade {
             position: absolute;
             bottom: 0; left: 0; right: 0;
-            height: 200px;
+            height: 160px;
             pointer-events: none;
-            background: linear-gradient(to bottom, transparent, rgba(15,0,8,0.35));
+            background: linear-gradient(to bottom, transparent, rgba(12,0,6,0.40));
           }
 
+          /* ── Content ── */
           .hiero-content {
             position: relative;
             z-index: 10;
@@ -402,86 +515,89 @@ export default function HeroSection({ data }: { data: HeroData }) {
             margin: 0 auto;
           }
 
+          /* ── Badge ── */
           .hiero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 6px 18px;
+            gap: 9px;
+            padding: 6px 20px;
             border-radius: 100px;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 600;
-            letter-spacing: 0.26em;
+            letter-spacing: 0.28em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.65);
-            background: rgba(255,255,255,0.06);
-            border: 1px solid rgba(255,255,255,0.14);
-            backdrop-filter: blur(10px);
-            margin-bottom: 2.5rem;
+            color: rgba(255,255,255,0.62);
+            background: rgba(255,255,255,0.055);
+            border: 1px solid rgba(255,255,255,0.13);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            margin-bottom: 2.6rem;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.06);
           }
           .hiero-badge-dot {
             display: inline-block;
             width: 6px; height: 6px;
             border-radius: 50%;
             background: #FF6EA0;
-            box-shadow: 0 0 8px #FF6EA0;
-            animation: dotPulse 2.4s ease-in-out infinite;
+            box-shadow: 0 0 10px #FF6EA0, 0 0 20px rgba(255,110,160,0.4);
+            animation: dotPulse 2.2s ease-in-out infinite;
+            flex-shrink: 0;
           }
           @keyframes dotPulse {
             0%,100% { opacity:1; transform:scale(1); }
-            50%      { opacity:0.6; transform:scale(0.75); }
+            50%      { opacity:0.5; transform:scale(0.7); }
           }
 
+          /* ── Heading ── */
           .hiero-heading {
-            font-size: clamp(4rem, 10vw, 8.5rem); /* Fix: Scaled down the massive title */
+            font-size: clamp(4.2rem, 10.5vw, 9rem);
             font-weight: 700;
             line-height: 0.88;
-            letter-spacing: -0.04em;
-            margin: 0 0 0.15em;
+            letter-spacing: -0.045em;
+            margin: 0 0 0.12em;
           }
           .hiero-heading-inner {
             display: block;
             background: linear-gradient(
-              150deg,
+              148deg,
               #FFFFFF 0%,
-              rgba(255,255,255,0.92) 35%,
-              rgba(255,175,200,0.95) 65%,
-              rgba(220,80,140,0.85) 100%
+              rgba(255,255,255,0.94) 30%,
+              rgba(255,180,210,0.96) 62%,
+              rgba(215,75,135,0.88) 100%
             );
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            filter: drop-shadow(0 0 60px rgba(210,30,100,0.35));
+            filter: drop-shadow(0 0 80px rgba(210,30,100,0.40));
           }
 
+          /* ── Divider ── */
           .hiero-divider {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin: 1.2rem 0 1.6rem;
-            width: 240px;
+            gap: 14px;
+            margin: 1.3rem 0 1.7rem;
+            width: 260px;
           }
           .hiero-divider-line {
             flex: 1;
             height: 1px;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.3), transparent);
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.28), transparent);
           }
-          .hiero-divider-diamond {
-            width: 6px; height: 6px;
-            background: rgba(255,255,255,0.5);
-            transform: rotate(45deg);
-            flex-shrink: 0;
-          }
+          .hiero-divider-gem { flex-shrink: 0; }
 
+          /* ── Subtitle ── */
           .hiero-subtitle {
-            font-size: clamp(1.05rem, 2vw, 1.3rem);
+            font-size: clamp(1.05rem, 2.1vw, 1.28rem);
             font-weight: 300;
-            color: rgba(255,255,255,0.6);
-            max-width: 500px;
-            line-height: 1.7;
+            color: rgba(255,255,255,0.58);
+            max-width: 480px;
+            line-height: 1.72;
             letter-spacing: 0.02em;
             margin: 0 0 2.8rem;
           }
 
+          /* ── CTAs ── */
           .hiero-ctas {
             display: flex;
             flex-wrap: wrap;
@@ -498,14 +614,12 @@ export default function HeroSection({ data }: { data: HeroData }) {
             padding: 14px 30px;
             border-radius: 100px;
             background: #fff;
-            color: #8C0838;
+            color: #8A0836;
             font-size: 0.875rem;
             font-weight: 600;
             letter-spacing: 0.01em;
             text-decoration: none;
-            box-shadow:
-              0 2px 20px rgba(0,0,0,0.25),
-              0 0 0 0 rgba(255,255,255,0);
+            box-shadow: 0 2px 24px rgba(0,0,0,0.28), 0 0 0 0 rgba(255,255,255,0);
             transition: transform 0.22s ease, box-shadow 0.22s ease;
           }
           .hiero-btn-primary .hiero-arrow {
@@ -513,15 +627,10 @@ export default function HeroSection({ data }: { data: HeroData }) {
             transform: translateX(-4px);
             transition: opacity 0.2s, transform 0.2s;
           }
-          .hiero-btn-primary:hover .hiero-arrow {
-            opacity: 1;
-            transform: translateX(0);
-          }
+          .hiero-btn-primary:hover .hiero-arrow { opacity:1; transform:translateX(0); }
           .hiero-btn-primary:hover {
             transform: translateY(-2px) scale(1.025);
-            box-shadow:
-              0 10px 40px rgba(0,0,0,0.3),
-              0 0 0 3px rgba(255,255,255,0.12);
+            box-shadow: 0 12px 44px rgba(0,0,0,0.32), 0 0 0 3px rgba(255,255,255,0.12);
           }
           .hiero-btn-primary:active { transform: scale(0.97); }
 
@@ -531,49 +640,45 @@ export default function HeroSection({ data }: { data: HeroData }) {
             gap: 9px;
             padding: 13px 30px;
             border-radius: 100px;
-            border: 1.5px solid rgba(255,255,255,0.22);
-            color: rgba(255,255,255,0.85);
+            border: 1.5px solid rgba(255,255,255,0.20);
+            color: rgba(255,255,255,0.82);
             font-size: 0.875rem;
             font-weight: 500;
             text-decoration: none;
             background: rgba(255,255,255,0.05);
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             transition: background 0.2s, border-color 0.2s, transform 0.2s;
           }
-          .hiero-btn-secondary .hiero-arrow-sec {
-            transition: transform 0.2s;
-          }
+          .hiero-btn-secondary .hiero-arrow-sec { transition: transform 0.2s; }
           .hiero-btn-secondary:hover {
-            background: rgba(255,255,255,0.1);
-            border-color: rgba(255,255,255,0.38);
+            background: rgba(255,255,255,0.09);
+            border-color: rgba(255,255,255,0.36);
             transform: translateY(-2px);
           }
-          .hiero-btn-secondary:hover .hiero-arrow-sec {
-            transform: translateX(3px);
-          }
+          .hiero-btn-secondary:hover .hiero-arrow-sec { transform: translateX(3px); }
 
+          /* ── Stats bar ── */
           .hiero-stats {
             display: flex;
             align-items: stretch;
-            gap: 0;
-            padding: 1.6rem 3rem;
-            border-radius: 20px;
-            background: rgba(255,255,255,0.045);
-            border: 1px solid rgba(255,255,255,0.1);
-            backdrop-filter: blur(16px);
+            padding: 1.6rem 3.2rem;
+            border-radius: 22px;
+            background: rgba(255,255,255,0.042);
+            border: 1px solid rgba(255,255,255,0.09);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             box-shadow:
-              0 8px 40px rgba(0,0,0,0.18),
-              inset 0 1px 0 rgba(255,255,255,0.07);
+              0 10px 50px rgba(0,0,0,0.22),
+              inset 0 1px 0 rgba(255,255,255,0.07),
+              inset 0 -1px 0 rgba(0,0,0,0.1);
           }
-          .hiero-stat {
-            display: flex;
-            align-items: center;
-          }
+          .hiero-stat { display: flex; align-items: center; }
           .hiero-stat-sep {
             width: 1px;
-            height: 40px;
-            background: rgba(255,255,255,0.1);
-            margin: 0 2.2rem;
+            height: 42px;
+            background: rgba(255,255,255,0.09);
+            margin: 0 2.4rem;
           }
           .hiero-stat-inner {
             display: flex;
@@ -582,26 +687,27 @@ export default function HeroSection({ data }: { data: HeroData }) {
             gap: 4px;
           }
           .hiero-stat-value {
-            font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+            font-size: clamp(1.9rem, 4.5vw, 3rem);
             font-weight: 700;
             letter-spacing: -0.04em;
             line-height: 1;
-            background: linear-gradient(140deg, #fff 0%, rgba(255,170,200,0.9) 100%);
+            background: linear-gradient(138deg, #fff 0%, rgba(255,165,200,0.92) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
           }
           .hiero-stat-label {
-            font-size: 9px;
+            font-size: 8.5px;
             font-weight: 600;
-            letter-spacing: 0.22em;
+            letter-spacing: 0.24em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.38);
+            color: rgba(255,255,255,0.35);
           }
 
+          /* ── Scroll indicator ── */
           .hiero-scroll {
             position: absolute;
-            bottom: 32px;
+            bottom: 30px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -611,48 +717,47 @@ export default function HeroSection({ data }: { data: HeroData }) {
             z-index: 10;
           }
           .hiero-scroll-text {
-            font-size: 8.5px;
+            font-size: 8px;
             font-weight: 700;
-            letter-spacing: 0.3em;
+            letter-spacing: 0.32em;
             text-transform: uppercase;
-            color: rgba(255,255,255,0.28);
+            color: rgba(255,255,255,0.25);
           }
           .hiero-scroll-track {
             width: 1.5px;
-            height: 52px;
-            background: rgba(255,255,255,0.1);
+            height: 54px;
+            background: rgba(255,255,255,0.09);
             border-radius: 2px;
             overflow: hidden;
           }
           .hiero-scroll-thumb {
             width: 100%;
             height: 40%;
-            background: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.52);
             border-radius: 2px;
-            animation: scrollSlide 2.6s cubic-bezier(0.4,0,0.6,1) infinite;
+            animation: scrollSlide 2.8s cubic-bezier(0.4,0,0.6,1) infinite;
           }
           @keyframes scrollSlide {
             0%   { transform: translateY(-100%); opacity: 0; }
             20%  { opacity: 1; }
             80%  { opacity: 1; }
-            100% { transform: translateY(250%); opacity: 0; }
+            100% { transform: translateY(260%); opacity: 0; }
           }
 
+          /* ── Entrance animation ── */
           .hiero-anim {
             opacity: 0;
-            transform: translateY(22px);
-            animation: heroReveal 0.85s cubic-bezier(0.22,1,0.36,1) forwards;
+            transform: translateY(24px);
+            animation: heroReveal 0.90s cubic-bezier(0.22,1,0.36,1) forwards;
             animation-delay: var(--delay, 0ms);
           }
           @keyframes heroReveal {
             to { opacity: 1; transform: translateY(0); }
           }
 
+          /* ── Mobile ── */
           @media (max-width: 640px) {
-            .hiero-stats {
-              padding: 1.2rem 1.6rem;
-              gap: 0;
-            }
+            .hiero-stats { padding: 1.2rem 1.6rem; }
             .hiero-stat-sep { margin: 0 1.4rem; }
             .hiero-content { padding: 4.5rem 1.25rem 4rem; }
           }

@@ -48,26 +48,49 @@ export default function MeetSection({ data }: MeetSectionProps) {
                 target="_blank"
                 rel="noreferrer noopener"
                 aria-label={`Register for ${call.name} (opens in new tab)`}
-                // The card still lifts and shadows on hover, but won't force the button to change color
-                className="group flex flex-col bg-white border border-gray-100 shadow-sm rounded-3xl p-8 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 no-underline text-[#1A1F2E] h-full relative"
+                // Premium default styling: warm shadow and tinted border
+                className="group relative flex flex-col bg-white border border-[#B81A56]/10 shadow-[0_4px_20px_-10px_rgba(184,26,86,0.08)] rounded-[24px] p-8 hover:shadow-[0_20px_40px_-15px_rgba(184,26,86,0.15)] hover:-translate-y-1 transition-all duration-500 no-underline text-[#1A1F2E] h-full overflow-hidden"
               >
+                {/* ── DEFAULT AMBIENT WASH ── */}
+                <div className="absolute inset-0 bg-gradient-to-br from-[#B81A56]/[0.02] to-transparent pointer-events-none" />
+
+                {/* ── GRID BACKGROUND ── */}
+                <div
+                  className="absolute inset-0 pointer-events-none opacity-30 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{
+                    backgroundImage: `
+                      linear-gradient(rgba(184,26,86,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(184,26,86,0.06) 1px, transparent 1px)
+                    `,
+                    backgroundSize: "24px 24px",
+                  }}
+                  aria-hidden="true"
+                />
+
+                {/* ── STATIC LEFT BORDER TAB ── */}
+                <div className="absolute left-0 top-12 w-[4px] h-12 bg-[#B81A56] opacity-40 rounded-r-md group-hover:opacity-0 transition-opacity duration-300" />
+                
+                {/* ── ANIMATED LEFT BORDER (shoots up on hover) ── */}
+                <div className="absolute left-0 bottom-0 w-[4px] h-full bg-[#B81A56] origin-bottom scale-y-0 group-hover:scale-y-100 transition-transform duration-500 ease-out z-10" />
+
                 {/* Title */}
-                <h3 className="text-2xl font-semibold mb-4 tracking-tight">
+                <h3 className="relative z-10 text-2xl font-semibold mb-4 tracking-tight transition-colors duration-300 group-hover:text-[#B81A56]">
                   {call.name}
                 </h3>
                 
                 {/* Description */}
-                <p className="text-gray-600 text-[15px] sm:text-base leading-relaxed mb-6">
+                <p className="relative z-10 text-gray-600 text-[15px] sm:text-base leading-relaxed mb-6 transition-colors duration-300 group-hover:text-gray-900">
                   {call.description}
                 </p>
 
-                {/* Schedule Row (Now with bolded label) */}
+                {/* Schedule Row */}
                 {call.schedule && (
-                  <div className="flex items-center gap-2 text-sm text-gray-600 mb-8">
+                  <div className="relative z-10 flex items-center gap-2 text-sm text-gray-600 mb-8 transition-colors duration-300 group-hover:text-gray-800">
                     <svg 
                       width="16" height="16" viewBox="0 0 24 24" 
                       fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" 
-                      className="opacity-70"
+                      // Calendar icon lights up pink on hover!
+                      className="text-[#B81A56]/50 group-hover:text-[#B81A56] transition-colors duration-300"
                     >
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                       <line x1="16" y1="2" x2="16" y2="6"></line>
@@ -81,10 +104,10 @@ export default function MeetSection({ data }: MeetSectionProps) {
                 )}
 
                 {/* Spacer to push the button to the bottom of the card */}
-                <div className="mt-auto"></div>
+                <div className="relative z-10 mt-auto"></div>
 
-                {/* Register Button - Now uses isolated hover logic (`hover:bg...` and `group/btn`) */}
-                <div className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#B81A56]/5 text-[#B81A56] font-semibold transition-all duration-300 hover:bg-[#B81A56] hover:text-white group/btn">
+                {/* Register Button - Highly styled by default, isolates hover using `group/btn` */}
+                <div className="relative z-10 w-full flex items-center justify-center gap-2 py-3.5 rounded-xl border border-[#B81A56]/30 bg-[#B81A56]/5 text-[#B81A56] font-semibold transition-all duration-300 hover:bg-[#B81A56] hover:text-white hover:border-[#B81A56] group/btn">
                   Register
                   <svg 
                     width="14" height="14" viewBox="0 0 24 24" 
