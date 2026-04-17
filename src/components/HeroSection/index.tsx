@@ -13,16 +13,19 @@ export default function HeroSection({ data }: { data: HeroData }) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    const ctx: CanvasRenderingContext2D = context;
 
     let width = 0;
     let height = 0;
 
     /* ── Node / Network types ── */
     type Node = {
-      x: number; y: number;
-      vx: number; vy: number;
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
       r: number;
       isUser: boolean;
       pulsePhase: number;
@@ -80,7 +83,14 @@ export default function HeroSection({ data }: { data: HeroData }) {
     observer.observe(canvas);
 
     /* ── Draw user-node avatar ── */
-    function drawUserNode(x: number, y: number, r: number, t: number, phase: number, heightFactor: number) {
+    function drawUserNode(
+      x: number,
+      y: number,
+      r: number,
+      t: number,
+      phase: number,
+      heightFactor: number,
+    ) {
       const pulse = 1 + Math.sin(t * 0.002 + phase) * 0.12;
       const nodeR = r * 16 * pulse;
       const alpha = heightFactor;
@@ -95,12 +105,19 @@ export default function HeroSection({ data }: { data: HeroData }) {
       // Mid ring
       ctx.beginPath();
       ctx.arc(x, y, nodeR + 2.5, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255,255,255,${0.20 * alpha})`;
+      ctx.strokeStyle = `rgba(255,255,255,${0.2 * alpha})`;
       ctx.lineWidth = 1.2;
       ctx.stroke();
 
       // Circle fill
-      const grad = ctx.createRadialGradient(x, y - nodeR * 0.2, nodeR * 0.1, x, y, nodeR);
+      const grad = ctx.createRadialGradient(
+        x,
+        y - nodeR * 0.2,
+        nodeR * 0.1,
+        x,
+        y,
+        nodeR,
+      );
       grad.addColorStop(0, `rgba(255,255,255,${0.24 * alpha})`);
       grad.addColorStop(1, `rgba(255,255,255,${0.06 * alpha})`);
       ctx.beginPath();
@@ -123,7 +140,13 @@ export default function HeroSection({ data }: { data: HeroData }) {
     }
 
     /* ── Draw dot node ── */
-    function drawDot(x: number, y: number, r: number, op: number, heightFactor: number) {
+    function drawDot(
+      x: number,
+      y: number,
+      r: number,
+      op: number,
+      heightFactor: number,
+    ) {
       // Brighter dot with glow at bottom
       const finalOp = op * heightFactor;
       ctx.beginPath();
@@ -187,10 +210,13 @@ export default function HeroSection({ data }: { data: HeroData }) {
             const hf = Math.max(0, (avgY / height - 0.3) / 0.7);
 
             // Alpha for triangle fill — subtle pink/white tint
-            const triAlpha = hf * 0.055 *
+            const triAlpha =
+              hf *
+              0.055 *
               (1 - distIJ / TRI_DIST) *
               (1 - distIK / TRI_DIST) *
-              (1 - distJK / TRI_DIST) * 20;
+              (1 - distJK / TRI_DIST) *
+              20;
 
             ctx.beginPath();
             ctx.moveTo(nodes[i].x, nodes[i].y);
@@ -217,7 +243,12 @@ export default function HeroSection({ data }: { data: HeroData }) {
           const lineAlpha = proximity * (0.15 + heightFactor * 0.55);
 
           // Gradient line: brighter at bottom
-          const grad = ctx.createLinearGradient(nodes[i].x, nodes[i].y, nodes[j].x, nodes[j].y);
+          const grad = ctx.createLinearGradient(
+            nodes[i].x,
+            nodes[i].y,
+            nodes[j].x,
+            nodes[j].y,
+          );
           grad.addColorStop(0, `rgba(255,200,220,${lineAlpha})`);
           grad.addColorStop(0.5, `rgba(255,255,255,${lineAlpha * 1.2})`);
           grad.addColorStop(1, `rgba(255,200,220,${lineAlpha})`);
@@ -252,11 +283,6 @@ export default function HeroSection({ data }: { data: HeroData }) {
 
   return (
     <>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap"
-      />
-
       <section id="hero" className="hiero-hero">
         {/* ── Layered background ── */}
         <div aria-hidden className="hiero-bg-gradient" />
@@ -284,9 +310,10 @@ export default function HeroSection({ data }: { data: HeroData }) {
 
         {/* ── Main Content ── */}
         <div className="hiero-content">
-
           {/* Badge */}
-          <div className="hiero-anim" style={{ "--delay": "0ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim"
+            style={{ "--delay": "0ms" } as React.CSSProperties}>
             <div className="hiero-badge">
               <span className="hiero-badge-dot" />
               <span>Linux Foundation Decentralized Trust</span>
@@ -294,19 +321,31 @@ export default function HeroSection({ data }: { data: HeroData }) {
           </div>
 
           {/* Heading */}
-          <div className="hiero-anim" style={{ "--delay": "120ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim"
+            style={{ "--delay": "120ms" } as React.CSSProperties}>
             <h1 className="hiero-heading">
               <span className="hiero-heading-inner">{data.heading}</span>
             </h1>
           </div>
 
           {/* Ornamental divider */}
-          <div className="hiero-anim" style={{ "--delay": "210ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim"
+            style={{ "--delay": "210ms" } as React.CSSProperties}>
             <div className="hiero-divider">
               <span className="hiero-divider-line" />
               <span className="hiero-divider-gem">
                 <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-                  <rect x="5" y="0" width="7.07" height="7.07" rx="0.6" transform="rotate(45 5 0)" fill="rgba(255,255,255,0.55)"/>
+                  <rect
+                    x="5"
+                    y="0"
+                    width="7.07"
+                    height="7.07"
+                    rx="0.6"
+                    transform="rotate(45 5 0)"
+                    fill="rgba(255,255,255,0.55)"
+                  />
                 </svg>
               </span>
               <span className="hiero-divider-line" />
@@ -314,37 +353,71 @@ export default function HeroSection({ data }: { data: HeroData }) {
           </div>
 
           {/* Subtitle */}
-          <div className="hiero-anim" style={{ "--delay": "290ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim"
+            style={{ "--delay": "290ms" } as React.CSSProperties}>
             <p className="hiero-subtitle">{data.text}</p>
           </div>
 
           {/* CTAs */}
-          <div className="hiero-anim hiero-ctas" style={{ "--delay": "400ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim hiero-ctas"
+            style={{ "--delay": "400ms" } as React.CSSProperties}>
             <a
               href="https://github.com/hiero-ledger"
               target="_blank"
               rel="noopener noreferrer"
-              className="hiero-btn-primary"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+              className="hiero-btn-primary">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden>
                 <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
               </svg>
               View on GitHub
-              <svg className="hiero-arrow" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                className="hiero-arrow"
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden>
+                <path
+                  d="M3 8h10M9 4l4 4-4 4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </a>
 
             <a href="#explore" className="hiero-btn-secondary">
               Explore Ecosystem
-              <svg className="hiero-arrow-sec" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                className="hiero-arrow-sec"
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden>
+                <path
+                  d="M3 8h10M9 4l4 4-4 4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </a>
           </div>
 
           {/* Stats */}
-          <div className="hiero-anim hiero-stats" style={{ "--delay": "520ms" } as React.CSSProperties}>
+          <div
+            className="hiero-anim hiero-stats"
+            style={{ "--delay": "520ms" } as React.CSSProperties}>
             {[
               { value: "20+", label: "Repositories" },
               { value: "Open", label: "Governance" },
@@ -371,8 +444,8 @@ export default function HeroSection({ data }: { data: HeroData }) {
 
         <style>{`
           /* ── Fonts ── */
-          .hiero-hero * { font-family: 'DM Sans', sans-serif; }
-          .hiero-heading { font-family: 'Cormorant Garamond', serif !important; }
+          .hiero-hero * { font-family: var(--font-serif), ui-sans-serif, sans-serif; }
+          .hiero-heading { font-family: var(--font-serif), ui-serif, serif !important; }
 
           /* ── Root container ── */
           .hiero-hero {

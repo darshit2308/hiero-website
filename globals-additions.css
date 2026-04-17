@@ -22,22 +22,27 @@ html {
   background: #f8f4f5;
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(to bottom, #8C1040, #C7195A);
+  background: linear-gradient(to bottom, #8c1040, #c7195a);
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(to bottom, #A3134B, #E8547A);
+  background: linear-gradient(to bottom, #a3134b, #e8547a);
 }
 
-/* Focus rings */
-*:focus-visible {
-  outline: 2px solid #A3134B;
+/* Focus rings: only for interactive controls */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid #a3134b;
   outline-offset: 3px;
   border-radius: 6px;
 }
 
-/* Container refinement */
-.container {
+/* Optional container refinement utility (opt-in only) */
+.container-polish {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
@@ -50,13 +55,14 @@ html {
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.05;
-  color: #1A0008;
+  color: #1a0008;
 }
 
 /* ── Subtle card hover lift ── */
 .card-lift {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .card-lift:hover {
   transform: translateY(-4px);
@@ -75,7 +81,7 @@ html {
   left: 0;
   right: 0;
   height: 1.5px;
-  background: linear-gradient(90deg, #A3134B, #E8547A);
+  background: linear-gradient(90deg, #a3134b, #e8547a);
   border-radius: 99px;
   transform: scaleX(0);
   transform-origin: left;
@@ -87,7 +93,7 @@ html {
 
 /* ── Gradient text utility ── */
 .gradient-text {
-  background: linear-gradient(135deg, #8C1040 0%, #C7195A 50%, #E8547A 100%);
+  background: linear-gradient(135deg, #8c1040 0%, #c7195a 50%, #e8547a 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import RichText from "@/components/RichText";
 
 interface Point {
@@ -25,8 +26,7 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
       className="relative py-24 sm:py-32 overflow-hidden"
       style={{
         background: "linear-gradient(to bottom, #FAFAF9, #F6F4F2)",
-      }}
-    >
+      }}>
       {/* Ambient glow */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1000px] h-[300px] bg-[#B81A56]/5 blur-[120px] rounded-[100%] pointer-events-none"
@@ -36,7 +36,7 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
       <div className="container mx-auto relative z-10">
         {/* Header */}
         <div className="text-center max-w-4xl mx-auto mb-16 sm:mb-24">
-          <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-medium mb-6 text-[#1A1F2E] tracking-normal">
+          <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-medium mb-6 text-[#1A1F2E] tracking-tight">
             {data.heading}
           </h2>
 
@@ -69,34 +69,43 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
                 shadow-sm transition-all duration-500 
                 hover:shadow-[0_25px_60px_-20px_rgba(184,26,86,0.18)] 
                 transform group-hover:-translate-y-2 group-hover:scale-[1.015] 
-                flex flex-col cursor-default overflow-hidden"
-              >
+                flex flex-col cursor-default overflow-hidden">
                 {/* Light overlay */}
-                <div className="absolute inset-0 rounded-[24px] pointer-events-none 
-                  bg-gradient-to-br from-white/60 via-transparent to-transparent opacity-40" />
+                <div
+                  className="absolute inset-0 rounded-[24px] pointer-events-none 
+                  bg-gradient-to-br from-white/60 via-transparent to-transparent opacity-40"
+                />
 
                 {/* Border glow */}
-                <div className="absolute inset-0 rounded-[24px] 
+                <div
+                  className="absolute inset-0 rounded-[24px] 
                   border border-transparent group-hover:border-[#B81A56]/20 
-                  transition-colors duration-500 pointer-events-none" />
+                  transition-colors duration-500 pointer-events-none"
+                />
 
                 {/* Left guide line */}
-                <div className="absolute left-0 top-0 bottom-0 w-[2px] 
+                <div
+                  className="absolute left-0 top-0 bottom-0 w-[2px] 
                   bg-gradient-to-b from-transparent via-[#B81A56]/10 to-transparent 
-                  opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                />
 
                 {/* Top accent */}
-                <div className="absolute top-0 left-0 w-full h-[4px] 
+                <div
+                  className="absolute top-0 left-0 w-full h-[4px] 
                   bg-gradient-to-r from-[#D92D6A] to-[#B81A56] 
                   opacity-0 transform origin-left scale-x-0 
                   group-hover:scale-x-100 group-hover:opacity-100 
-                  transition-all duration-500 ease-out" />
+                  transition-all duration-500 ease-out"
+                />
 
                 {/* Corner glow */}
-                <div className="absolute -top-24 -right-24 w-48 h-48 
+                <div
+                  className="absolute -top-24 -right-24 w-48 h-48 
                   bg-[#B81A56]/5 rounded-full blur-3xl 
                   opacity-0 group-hover:opacity-100 
-                  transition-opacity duration-700 pointer-events-none" />
+                  transition-opacity duration-700 pointer-events-none"
+                />
 
                 {/* Header */}
                 <div className="relative z-10 flex items-center gap-4 mb-5">
@@ -106,11 +115,12 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
                     border border-[#B81A56]/10 
                     transition-all duration-500 
                     group-hover:scale-110 group-hover:rotate-3 
-                    group-hover:shadow-[0_10px_25px_rgba(184,26,86,0.2)]"
-                  >
-                    <img
+                    group-hover:shadow-[0_10px_25px_rgba(184,26,86,0.2)]">
+                    <Image
                       src={point.icon}
                       alt=""
+                      width={24}
+                      height={24}
                       className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
                       aria-hidden="true"
                     />
@@ -121,13 +131,12 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
                       i % 2 === 1 ? (
                         <strong
                           key={i}
-                          className="text-[#B81A56] font-semibold"
-                        >
+                          className="text-[#B81A56] font-semibold">
                           {part}
                         </strong>
                       ) : (
                         <span key={i}>{part}</span>
-                      )
+                      ),
                     )}
                   </h3>
                 </div>
@@ -137,8 +146,7 @@ export default function WhatIsHieroSection({ data }: WhatIsHieroSectionProps) {
                   <p
                     className="text-gray-600 text-[15px] sm:text-base leading-relaxed 
                     transition-all duration-300 
-                    group-hover:text-[#1A1F2E] group-hover:tracking-[0.01em]"
-                  >
+                    group-hover:text-[#1A1F2E] group-hover:tracking-[0.01em]">
                     {summary}
                   </p>
 

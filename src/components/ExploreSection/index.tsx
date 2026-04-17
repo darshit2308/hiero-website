@@ -138,6 +138,7 @@ export default function ExploreSection({
             return (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
                 ref={el => {
                   tabRefs.current[i] = el;
                 }}
@@ -201,6 +202,7 @@ export default function ExploreSection({
           id="panel-repos"
           role="tabpanel"
           aria-labelledby="tab-repos"
+          hidden={activeTab !== "repos"}
           style={{ display: activeTab === "repos" ? "block" : "none" }}>
           <ReposGrid data={reposData} />
         </div>
@@ -209,6 +211,7 @@ export default function ExploreSection({
           id="panel-meet"
           role="tabpanel"
           aria-labelledby="tab-meet"
+          hidden={activeTab !== "meet"}
           style={{ display: activeTab === "meet" ? "block" : "none" }}>
           <MeetSection data={meetData} />
         </div>
