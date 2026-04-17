@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import "../../globals-additions.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 

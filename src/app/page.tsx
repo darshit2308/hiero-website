@@ -53,12 +53,11 @@ const meetData = {
   heading: "Join our Hiero Community Calls",
   text: "Join our open meetings to collaborate with the team. [Register here](https://github.com/hiero-ledger#open-community-meetings-and-tsc-schedules) or view schedules on the [LFX Calendar](https://zoom-lfx.platform.linuxfoundation.org/meetings/hiero?view=week).",
   calls: [
-    // Ranked by LFX Calendar sign-up counts
     {
       name: "TSC",
       description:
         "The Technical Steering Committee (TSC) meeting for project governance, roadmap planning, and key technical decisions.",
-
+      schedule: "Fortnightly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/95775743341?password=c07443bf-b0e6-4a68-93f1-5c7ce9bb49ab&invite=true",
     },
@@ -66,7 +65,7 @@ const meetData = {
       name: "Monthly Maintainers",
       description:
         "Regular meeting for maintainers across all Hiero projects to coordinate, share updates, and discuss best practices.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/99574473075?password=deff3fc9-0e80-4877-80de-91499b5480e9&invite=true",
     },
@@ -74,7 +73,7 @@ const meetData = {
       name: "Community Call",
       description:
         "Open community meeting for general discussions, updates, and Q&A sessions with the Hiero community and TSC members.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/97122675754?password=7eaa865a-2f17-4a7c-97b0-aff51933991c&invite=true",
     },
@@ -82,7 +81,7 @@ const meetData = {
       name: "SDK",
       description:
         "General SDK working group for cross-SDK discussions, standards, and coordination across all Hiero SDK implementations.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/94709702244?password=bcba4892-928c-47e0-9a21-e1abca95f7d3&invite=true",
     },
@@ -90,7 +89,7 @@ const meetData = {
       name: "Solo",
       description:
         "Discussions and updates about Solo, an opinionated CLI tool to deploy and manage standalone test networks.",
-
+      schedule: "Fortnightly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/94695703550?password=e8819002-3f6e-4905-9916-b049f501e866&invite=true",
     },
@@ -98,7 +97,7 @@ const meetData = {
       name: "Python SDK",
       description:
         "Focused discussions on the Hiero Python SDK development, including new features, issues, and contributions.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/92041330205?password=2f345bee-0c14-4dd5-9883-06fbc9c60581&invite=true",
     },
@@ -106,7 +105,7 @@ const meetData = {
       name: "Hiero/Hedera Identity",
       description:
         "Working group focused on identity-related projects, DID SDK development, and identity standards implementation.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/99097542854?password=3ee2d9c9-32de-4758-8a23-417c751bd7ab&invite=true",
     },
@@ -114,7 +113,7 @@ const meetData = {
       name: "Hiero Marketing",
       description:
         "Marketing and community outreach discussions, including events, communications, and ecosystem growth strategies.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/91725705912?password=57115f71-9576-46dc-90f7-98be38aade2d&invite=true",
     },
@@ -122,16 +121,15 @@ const meetData = {
       name: "Docs",
       description:
         "Documentation working group meetings to improve and maintain Hiero project documentation.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/96247351493?password=54a04164-8618-458d-8176-4ca21b346291&invite=true",
     },
-    // Below this line: hidden behind "View all community calls" link
     {
       name: "Hiero Website",
       description:
         "Planning and development meetings for the Hiero website, content strategy, and user experience improvements.",
-
+      schedule: "Monthly",
       registerLink:
         "https://zoom-lfx.platform.linuxfoundation.org/meeting/94831465670?password=50e11cd2-6450-4a97-b9ae-7a7585c4409b&invite=true",
     },

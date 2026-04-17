@@ -111,16 +111,14 @@ export default function ExploreSection({
               style={{ color: "var(--color-red, #A3134B)" }}>
               Get Involved
             </p>
-            {/* Drastically reduced font sizes here: */}
-            <h2
-              className="text-3xl sm:text-4xl lg:text-[70px] font-medium leading-[1.15] tracking-tight"
-              style={{ color: "#1A1F2E" }}>
+            <h2 className="text-4xl sm:text-5xl lg:text-[56px] font-medium leading-[1.1] tracking-tight text-[#1A1F2E]">
               Explore the
               <br />
               Hiero Ecosystem
             </h2>
           </div>
-          <p className="text-base text-gray-600 max-w-sm leading-relaxed lg:pb-1">
+          {/* Removed 'font-sans font-normal antialiased' so it inherits Space Grotesk properly! */}
+          <p className="text-base sm:text-lg text-gray-600 max-w-md leading-relaxed lg:pb-3">
             Choose a path to dive in — contribute code, browse repos, or join a
             live community call.
           </p>
